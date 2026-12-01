@@ -19,7 +19,7 @@ from .gates import (
 )
 from .tx import UpdateTransaction, state_equal
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "GateConfig",
