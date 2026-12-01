@@ -11,8 +11,8 @@ computing honest held-out scores and passing them in.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Mapping, Optional
+from dataclasses import dataclass, replace
+from typing import Any, Mapping, Optional
 
 
 @dataclass(frozen=True)
@@ -63,17 +63,19 @@ def retention_ok(
     updated: Mapping[str, float],
     config: Optional[GateConfig] = None,
 ) -> bool:
-    """Return whether every baseline score is retained above the threshold.
+    """Return whether every baseline capability is retained above threshold.
 
-    A missing key in ``updated`` is treated as a score of 0.0, so dropped
-    capabilities fail the gate instead of silently disappearing.
+    Missing keys fail the gate regardless of the baseline score: a capability
+    that is not measured after the update is not evidence of retention.
     """
     cfg = config if config is not None else GateConfig()
     for name, before in baseline.items():
         before_f = float(before)
         if not 0.0 <= before_f <= 1.0:
             raise ValueError("baseline score out of [0, 1]: " + repr(name))
-        after_f = float(updated.get(name, 0.0))
+        if name not in updated:
+            return False
+        after_f = float(updated[name])
         if after_f < cfg.retention_ratio * before_f:
             return False
     return True
@@ -81,16 +83,79 @@ def retention_ok(
 
 @dataclass(frozen=True)
 class GateReport:
-    """Immutable record of one acceptance evaluation."""
+    """Immutable record of one acceptance evaluation.
+
+    ``rollback`` is tri-state:
+
+    * ``None`` - rollback has not been verified yet (the default);
+    * ``True`` - the caller verified a bit-exact restore;
+    * ``False`` - a restore was attempted and did not verify exactly.
+
+    ``rollback`` never defaults to ``True``: verification is only recorded
+    when supplied. A failed rollback vetoes ``accepted``; an unchecked
+    rollback is not claimed as verified.
+    """
 
     learnability: bool
     retention: bool
-    rollback: bool
-    selected_accuracy: float
-    k_classes: int
-    threshold: float
+    rollback: Optional[bool] = None
+    selected_accuracy: float = 0.0
+    k_classes: int = 2
+    threshold: float = 0.0
+
+    @property
+    def rollback_checked(self) -> bool:
+        """Whether a rollback verification result has been supplied."""
+        return self.rollback is not None
+
+    @property
+    def precheck_passed(self) -> bool:
+        """Whether both accuracy checks pass (rollback excluded)."""
+        return self.learnability and self.retention
+
+    @property
+    def rollback_verified(self) -> bool:
+        """Whether a bit-exact rollback was explicitly verified."""
+        return self.rollback is True
 
     @property
     def accepted(self) -> bool:
-        """An update is accepted only when all three checks pass."""
-        return self.learnability and self.retention and self.rollback
+        """Whether the update passes acceptance.
+
+        This is the learnability/retention decision. A failed rollback
+        verification vetoes acceptance; an unchecked rollback is simply not
+        claimed as verified (use ``rollback_verified`` for that).
+        """
+        return self.precheck_passed and self.rollback is not False
+
+    def with_rollback(self, verified: bool) -> "GateReport":
+        """Return a copy with the rollback verification result attached."""
+        return replace(self, rollback=bool(verified))
+
+    def to_dict(self) -> dict:
+        """Return a JSON-friendly dictionary, including derived fields."""
+        return {
+            "learnability": self.learnability,
+            "retention": self.retention,
+            "rollback": self.rollback,
+            "rollback_checked": self.rollback_checked,
+            "rollback_verified": self.rollback_verified,
+            "precheck_passed": self.precheck_passed,
+            "accepted": self.accepted,
+            "selected_accuracy": self.selected_accuracy,
+            "k_classes": self.k_classes,
+            "threshold": self.threshold,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "GateReport":
+        """Rebuild a report from :meth:`to_dict` output (derived keys ignored)."""
+        rollback = data.get("rollback")
+        return cls(
+            learnability=bool(data["learnability"]),
+            retention=bool(data["retention"]),
+            rollback=None if rollback is None else bool(rollback),
+            selected_accuracy=float(data.get("selected_accuracy", 0.0)),
+            k_classes=int(data.get("k_classes", 2)),
+            threshold=float(data.get("threshold", 0.0)),
+        )

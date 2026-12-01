@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 TxGuard contributors
 """Unit tests for acceptance gates."""
+import json
 import unittest
 
 from txguard import (
@@ -56,6 +57,13 @@ class RetentionTests(unittest.TestCase):
     def test_missing_capability_is_rejected(self):
         self.assertFalse(retention_ok({"a": 0.9}, {}))
 
+    def test_zero_baseline_missing_key_is_rejected(self):
+        # A capability with baseline 0.0 is still missing evidence after update.
+        self.assertFalse(retention_ok({"a": 0.0}, {}))
+
+    def test_zero_baseline_present_key_is_allowed(self):
+        self.assertTrue(retention_ok({"a": 0.0}, {"a": 0.0}))
+
     def test_empty_baseline_is_allowed(self):
         self.assertTrue(retention_ok({}, {"a": 0.1}))
 
@@ -84,6 +92,36 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(self._report(learnability=False).accepted)
         self.assertFalse(self._report(retention=False).accepted)
         self.assertFalse(self._report(rollback=False).accepted)
+
+    def test_unchecked_rollback_is_not_claimed_as_verified(self):
+        report = self._report(rollback=None)
+        self.assertFalse(report.rollback_checked)
+        self.assertFalse(report.rollback_verified)
+        self.assertTrue(report.precheck_passed)
+        self.assertTrue(report.accepted)
+
+    def test_failed_rollback_vetoes_acceptance(self):
+        report = self._report(rollback=False)
+        self.assertFalse(report.rollback_verified)
+        self.assertFalse(report.accepted)
+
+    def test_with_rollback_attaches_verification(self):
+        report = self._report(rollback=None)
+        accepted = report.with_rollback(True)
+        self.assertTrue(accepted.accepted)
+        self.assertFalse(report.with_rollback(False).accepted)
+
+    def test_to_dict_is_json_friendly_and_includes_accepted(self):
+        data = self._report().to_dict()
+        self.assertTrue(data["accepted"])
+        self.assertTrue(data["rollback_checked"])
+        self.assertTrue(data["rollback_verified"])
+        json.dumps(data)  # must not raise
+
+    def test_from_dict_roundtrip(self):
+        original = self._report(rollback=None)
+        rebuilt = GateReport.from_dict(original.to_dict())
+        self.assertEqual(original, rebuilt)
 
 
 if __name__ == "__main__":
