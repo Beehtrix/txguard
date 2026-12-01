@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose a small, scoped improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep proposals within scope: transaction lifecycle, gate
+        semantics, adapters, determinism, reporting, docs, and tests. This is
+        not a training framework.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that is hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This is not about training loops, model architectures, or datasets.
+          required: true

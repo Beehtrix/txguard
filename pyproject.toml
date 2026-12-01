@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "txguard"
+version = "0.1.0"
+description = "Transactional, gated updates for PyTorch models: bit-exact rollback, retention checks, validation-driven acceptance."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "TxGuard contributors" }]
+keywords = ["pytorch", "model-updates", "rollback", "safety", "transactions"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+torch = ["torch>=2.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Documentation = "https://github.com/Hiewu/txguard/tree/main/docs"
+Issues = "https://github.com/Hiewu/txguard/issues"
+Source = "https://github.com/Hiewu/txguard"
+
+[tool.setuptools.packages.find]
+include = ["txguard*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

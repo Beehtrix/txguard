@@ -1,0 +1,11 @@
+TxGuard
+Copyright (c) 2026 TxGuard contributors
+
+This project is licensed under the GNU Affero General Public License,
+version 3 only (AGPL-3.0-only). See LICENSE.
+
+The TxGuard name and logo are not licensed under the AGPL. Do not imply
+endorsement by the maintainers without written permission.
+
+Third-party dependencies remain under their own licenses. The project
+itself vendors no third-party code.

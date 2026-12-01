@@ -1,0 +1,24 @@
+name: Good first issue
+description: Small task suitable for a first contribution
+labels: ["good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Maintainers use this template to label beginner-friendly work.
+        Typical tasks: docs clarifications, extra tests, error-message polish,
+        small refactors with no API change.
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: One clear deliverable, with a pointer to the relevant file.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: Tests that must pass, docs to update.
+    validations:
+      required: true
