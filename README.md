@@ -92,6 +92,14 @@ else:
 Important: `evaluate()` never measures accuracy itself. You pass in honest
 held-out scores; the gates only apply the acceptance rules.
 
+## Works with Transformers and large models
+
+TxGuard is framework-level, not architecture-specific. It works with any
+`torch.nn.Module`, including Hugging Face `transformers` models and LoRA/PEFT
+adapters. For large models, wrap only the adapter module: snapshots stay small
+and rollback stays cheap. See `docs/transformers.md` for scaling notes, memory
+estimates, and distributed caveats.
+
 ## Design principles
 
 - **Fail closed.** Missing scores, dropped capabilities, and failed rollback
