@@ -106,13 +106,13 @@ optimizer moments behind can leave the model unable to keep learning. Out of
 scope: RNG state, dataloaders, gradient accumulators, and any training state
 not exposed through `state_dict()`.
 
-## Works with Transformers and large models
+## Works with Transformer-style models
 
-TxGuard is framework-level, not architecture-specific. It works with any
-`torch.nn.Module`, including Hugging Face `transformers` models and LoRA/PEFT
-adapters. For large models, wrap only the adapter module: snapshots stay small
-and rollback stays cheap. See `docs/transformers.md` for scaling notes, memory
-estimates, and distributed caveats.
+TxGuard is framework-level, not architecture-specific: it works with any
+`torch.nn.Module`. It has been validated end-to-end against a real pretrained
+Qwen2.5-0.5B checkpoint (see `docs/real_model_validation.md`). For large
+models, wrap only the adapter module so snapshots stay small; see
+`docs/transformers.md` for scaling notes and caveats.
 
 ## Real-model validation
 

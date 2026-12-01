@@ -66,10 +66,6 @@ task, retention protects existing capability.
 | Restored held-out metrics match baseline | ✅ (loss delta < 1e-9) |
 | Working set / peak RSS | 4.22 GB / 4.34 GB |
 
-For comparison, the 27B Ternary Bonsai model on the same machine is a
-GGUF/llama.cpp artifact and cannot be loaded by PyTorch TxGuard; that is a
-format boundary, not a transaction result. See the 0.5B run above for a real
-PyTorch-weight transaction.
 
 ## Limitations (read before citing)
 

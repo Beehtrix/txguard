@@ -9,12 +9,8 @@ That includes `torch.nn.TransformerEncoder`, Hugging Face `transformers` models,
 `timm` image models, and custom `nn.Module` subclasses. The library does not
 read model code or assume an architecture.
 
-```python
-from transformers import AutoModelForCausalLM
-
-model = AutoModelForCausalLM.from_pretrained("some/model")  # a torch.nn.Module
-tx = UpdateTransaction(model)
-```
+Any framework that returns a `torch.nn.Module` (with a state dict) can be used;
+the exact model construction is outside this library.
 
 ## Two operating modes
 
