@@ -5,10 +5,13 @@ based on Keep a Changelog and the project uses semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
 ### Fixed
 
-- `state_equal()` no longer raises on sparse tensors, and the fallback path for
-  tensors that cannot be byte-viewed now treats NaN positions as equal, so the
+- `state_equal()` no longer raises on sparse tensors; sparse and quantised
+  tensors are densified/dequantised before comparison, and the fallback for
+  tensors that cannot be byte-viewed treats NaN positions as equal so the
   primary and fallback semantics agree.
 
 ### Added
