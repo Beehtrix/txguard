@@ -43,7 +43,7 @@ class TorchIntegrationTests(unittest.TestCase):
             nn.TransformerEncoderLayer(d_model=16, nhead=2, batch_first=True, dropout=0.0),
             num_layers=2,
         ).eval()
-        x = torch.randint(0, 20, (2, 6))
+        x = torch.randn(2, 6, 16)
         tx = UpdateTransaction(model)
         tx.begin()
         with torch.no_grad():
