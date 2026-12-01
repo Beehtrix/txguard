@@ -29,6 +29,8 @@ begin -> apply candidate -> evaluate gates -> commit
 It does not decide whether an update is *worth* doing. It makes the safety
 checks explicit, testable, and recordable.
 
+Requirements: Python 3.10+ (PyTorch optional).
+
 ## Features
 
 - `UpdateTransaction`: snapshot, validate, commit, or roll back.

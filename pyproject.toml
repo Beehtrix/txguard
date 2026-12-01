@@ -8,7 +8,7 @@ name = "txguard"
 version = "0.1.0"
 description = "Transactional, gated updates for PyTorch models: bit-exact rollback, retention checks, validation-driven acceptance."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "AGPL-3.0-only" }
 authors = [{ name = "TxGuard contributors" }]
 keywords = ["pytorch", "model-updates", "rollback", "safety", "transactions"]
@@ -18,10 +18,10 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: GNU Affero General Public License v3",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = []
