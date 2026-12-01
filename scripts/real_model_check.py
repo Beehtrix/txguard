@@ -4,13 +4,13 @@
 """Real-model verification of UpdateTransaction on a pretrained LLM.
 
 This script is deliberately self-contained: it implements just enough Qwen2
-forward code to load real Hugging Face weights with torch, then runs a real
+forward code to load real pretrained weights (HF-layout checkpoint) with torch, then runs a real
 LoRA update, evaluates real held-out next-token accuracy, and exercises both
 the accept and reject paths of UpdateTransaction, including a bit-exact
 rollback with optimizer state.
 
 It is not part of the unit-test suite: it needs a local model directory and is
-CPU/GPU heavy. Example (Qwen2.5-0.5B-Instruct files from Hugging Face):
+CPU/GPU heavy. Example (public Qwen2.5-0.5B-Instruct checkpoint files):
 
     python scripts/real_model_check.py --model-dir /path/to/Qwen2.5-0.5B-Instruct
 

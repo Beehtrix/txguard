@@ -81,7 +81,7 @@ task, retention protects existing capability.
 ## Reproduction
 
 Download the Qwen2.5-0.5B-Instruct files (`config.json`, `model.safetensors`,
-`tokenizer.json`) from a Hugging Face mirror, then run:
+`tokenizer.json`) from a public model mirror, then run:
 
 ~~~bash
 python scripts/real_model_check.py --model-dir /path/to/Qwen2.5-0.5B-Instruct --repo-root .

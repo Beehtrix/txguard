@@ -106,7 +106,7 @@ class TorchIntegrationTests(unittest.TestCase):
         self.assertTrue(torch.equal(after, before))
 
     def test_adapter_module_transaction(self):
-        # PEFT-style usage: wrapping only the adapter keeps snapshots small.
+        # Adapter-only usage: wrapping only the adapter keeps snapshots small.
         class Adapter(nn.Module):
             def __init__(self):
                 super().__init__()

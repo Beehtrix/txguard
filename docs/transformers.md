@@ -5,22 +5,23 @@
 Transformer is an **architecture** (attention-based sequence model). PyTorch is a
 **framework** that implements that architecture. TxGuard sits one level above
 both: it works with any object that exposes `state_dict()` / `load_state_dict()`.
-That includes `torch.nn.TransformerEncoder`, Hugging Face `transformers` models,
-`timm` image models, and custom `nn.Module` subclasses. The library does not
-read model code or assume an architecture.
+That includes `torch.nn.TransformerEncoder` and custom `nn.Module` subclasses.
+The library does not read model code or assume an architecture. This repository
+validates the path against a real Qwen2.5-0.5B checkpoint; see
+`docs/real_model_validation.md`.
 
 Any framework that returns a `torch.nn.Module` (with a state dict) can be used;
 the exact model construction is outside this library.
 
 ## Two operating modes
 
-### 1. Adapter / PEFT updates (recommended for large models)
+### 1. Adapter-only updates (recommended for large models)
 
 Wrap **only the trainable adapter module**, not the base model. The snapshot
 cost becomes the adapter size instead of the full model:
 
 ```python
-# e.g. a LoRA-like adapter module attached to each block
+# e.g. an adapter module attached to each block
 tx = UpdateTransaction(adapter_module)   # snapshot = adapter parameters only
 tx.begin()
 train_adapter_on_new_task()              # only adapter weights change
