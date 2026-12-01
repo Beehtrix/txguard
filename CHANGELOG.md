@@ -9,6 +9,7 @@ based on Keep a Changelog and the project uses semantic versioning.
 
 - `examples/numpy_adapter.py`: a PyTorch-free example that wraps a NumPy model in a
   `state_dict()` / `load_state_dict()` adapter and runs one accept and one reject.
+- CI job that installs NumPy (without PyTorch) so the NumPy tests and example are not skipped.
 
 ## [0.2.1] - 2026-12-01
 

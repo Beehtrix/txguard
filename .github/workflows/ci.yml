@@ -42,3 +42,18 @@ jobs:
           python -m pip install -e .
       - name: Run PyTorch integration test
         run: python -m unittest discover -s tests -p "test_torch_integration.py" -v
+
+  numpy-integration:
+    name: NumPy integration (no PyTorch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy and package
+        run: python -m pip install --upgrade pip && python -m pip install numpy -e .
+      - name: Run NumPy tests and example
+        run: |
+          python -m unittest tests.test_numpy_integration tests.test_numpy_adapter_example -v
+          python examples/numpy_adapter.py
