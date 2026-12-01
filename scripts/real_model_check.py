@@ -10,7 +10,7 @@ the accept and reject paths of UpdateTransaction, including a bit-exact
 rollback with optimizer state.
 
 It is not part of the unit-test suite: it needs a local model directory and is
-CPU/GPU heavy. Example (public Qwen2.5-0.5B-Instruct checkpoint files):
+resource heavy (CPU-tested). Example (public Qwen2.5-0.5B-Instruct checkpoint files):
 
     python scripts/real_model_check.py --model-dir /path/to/Qwen2.5-0.5B-Instruct
 

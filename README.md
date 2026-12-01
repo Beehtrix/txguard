@@ -2,9 +2,11 @@
 
 **Transactional, gated updates for PyTorch models.**
 
-![CI](https://github.com/Hiewu/txguard/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/Hiewu/txguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Hiewu/txguard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Hiewu/txguard?sort=semver)](https://github.com/Hiewu/txguard/releases)
+[![License](https://img.shields.io/github/license/Hiewu/txguard)](LICENSE)
 
-Status: **v0.1.0 alpha**. The API is small and may still change before 1.0.
+Status: **alpha** — the API may change before 1.0. See [CHANGELOG.md](CHANGELOG.md) for the latest release.
 
 ---
 
@@ -116,6 +118,13 @@ models, wrap only the adapter module so snapshots stay small; see
 
 ## Real-model validation
 
+`docs/real_model_validation.md` records a transaction run on real pretrained
+Qwen2.5-0.5B weights: a safe LoRA update was accepted and committed, an
+aggressive update that degraded an old capability was rejected, and the
+bit-exact rollback restored both the model and optimizer state. It is a manual,
+reproducible script (`scripts/real_model_check.py`), not a CI fixture.
+
+## Design principles
 
 - **Fail closed.** Missing scores, dropped capabilities, and failed rollback
   are rejected rather than ignored.
@@ -140,9 +149,10 @@ inbound equals outbound. There is no CLA.
 
 ## License
 
-Apache-2.0. See `LICENSE`. In short: forks and network services built from
-this code must remain open under the same license. See `GOVERNANCE.md` for the
-project licensing commitment and trademark policy.
+Apache-2.0. See `LICENSE` and `NOTICE`. In short: permissive license;
+commercial and closed-source use is allowed. If you redistribute a modified
+version, keep the LICENSE/NOTICE attribution. See `GOVERNANCE.md` for the
+licensing commitment and trademark policy.
 
 ## Security
 
