@@ -68,29 +68,43 @@ from torch import nn
 from txguard import GateConfig, UpdateTransaction
 
 model = nn.Linear(16, 2)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 config = GateConfig(chance_margin=0.30, retention_ratio=0.90)
-tx = UpdateTransaction(model, config)
 
-tx.begin()
-# Apply the candidate update to `model` here (train, fine-tune, patch, ...).
+# Context manager: an open transaction is rolled back automatically on exit,
+# including on exceptions.
+with UpdateTransaction(model, config, optimizer=optimizer) as tx:
+    # Apply the candidate update to `model` here (train, fine-tune, patch, ...).
+    report = tx.evaluate(
+        selected_accuracy=0.93,
+        k_classes=2,
+        baseline_scores={"old-task": 0.90},
+        updated_scores={"old-task": 0.89},
+    )
+    print(report)
 
-report = tx.evaluate(
-    selected_accuracy=0.93,
-    k_classes=2,
-    baseline_scores={"old-task": 0.90},
-    updated_scores={"old-task": 0.89},
-)
-print(report)
-
-if report.accepted:
-    tx.commit()
-else:
-    rollback_verified = tx.reject()
-    assert rollback_verified
+    if report.accepted:
+        tx.commit()          # accept: keep the update
+    # otherwise the block exit restores everything, bit-exactly
 ~~~
 
 Important: `evaluate()` never measures accuracy itself. You pass in honest
 held-out scores; the gates only apply the acceptance rules.
+
+**No false rollback claims.** `report.rollback` is `None` until a verification
+result is attached; it never defaults to `True`. `report.accepted` is the
+learnability/retention decision, and a failed rollback vetoes it. After calling
+`tx.reject()`, attach the result with `report.with_rollback(rollback_ok)` if you
+need the verification recorded in the report.
+
+## Scope: what is inside a transaction
+
+In scope by default: the model `state_dict()` (parameters and buffers). Pass
+`optimizer=` and/or `scheduler=` to include their `state_dict()` in the
+snapshot and rollback; this matters because a parameter rollback that leaves
+optimizer moments behind can leave the model unable to keep learning. Out of
+scope: RNG state, dataloaders, gradient accumulators, and any training state
+not exposed through `state_dict()`.
 
 ## Works with Transformers and large models
 

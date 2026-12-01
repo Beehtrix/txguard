@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 TxGuard contributors
-"""Optional PyTorch integration test (skipped when torch is absent)."""
+"""Optional PyTorch integration tests (skipped when torch is absent)."""
+import copy
 import unittest
 
-from txguard import UpdateTransaction
+from txguard import UpdateTransaction, state_equal
 
 try:
     import torch
@@ -36,6 +37,55 @@ class TorchIntegrationTests(unittest.TestCase):
             model.bias.fill_(1.0)
         tx.commit()
         self.assertTrue(torch.equal(model.bias, torch.ones(2)))
+
+    def test_optimizer_state_is_restored(self):
+        model = nn.Linear(2, 1)
+        optimizer = torch.optim.Adam(model.parameters(), lr=0.1)
+        inputs = torch.randn(8, 2)
+        for _ in range(3):
+            loss = model(inputs).pow(2).mean()
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        before = copy.deepcopy(optimizer.state_dict())
+        tx = UpdateTransaction(model, optimizer=optimizer)
+        tx.begin()
+        for _ in range(2):
+            loss = model(inputs).pow(2).mean()
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        self.assertFalse(state_equal(optimizer.state_dict(), before))
+        self.assertTrue(tx.reject())
+        self.assertTrue(state_equal(optimizer.state_dict(), before))
+
+    def test_nan_weights_rollback_verifies(self):
+        model = nn.Linear(2, 2)
+        with torch.no_grad():
+            model.weight[0, 0] = float("nan")
+        tx = UpdateTransaction(model)
+        tx.begin()
+        with torch.no_grad():
+            model.weight.fill_(1.0)
+        self.assertTrue(tx.reject())
+        self.assertTrue(bool(torch.isnan(model.weight[0, 0])))
+
+    def test_signed_zero_tensors_are_bit_exact(self):
+        left = torch.tensor([0.0])
+        right = torch.tensor([-0.0])
+        self.assertFalse(state_equal({"w": left}, {"w": right}))
+        self.assertTrue(state_equal({"w": left}, {"w": left.clone()}))
+
+    def test_context_manager_restores_after_exception(self):
+        model = nn.Linear(2, 2)
+        with torch.no_grad():
+            original = model.weight.detach().clone()
+        with self.assertRaises(RuntimeError):
+            with UpdateTransaction(model):
+                with torch.no_grad():
+                    model.weight.zero_()
+                raise RuntimeError("training crashed")
+        self.assertTrue(torch.equal(model.weight, original))
 
     def test_transformer_rollback_is_bit_exact(self):
         # Deterministic check: eval() disables dropout inside TransformerEncoder.

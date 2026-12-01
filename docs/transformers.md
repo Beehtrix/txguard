@@ -28,12 +28,11 @@ cost becomes the adapter size instead of the full model:
 tx = UpdateTransaction(adapter_module)   # snapshot = adapter parameters only
 tx.begin()
 train_adapter_on_new_task()              # only adapter weights change
-report = tx.evaluate(selected_accuracy=..., k_classes=... ,
+report = tx.evaluate(selected_accuracy=..., k_classes=...,
                      baseline_scores=old_scores, updated_scores=new_scores)
 if report.accepted:
     tx.commit()
-else:
-    tx.reject()                          # restores adapter bit-exactly
+# otherwise: tx.reject() restores the adapter bit-exactly
 ```
 
 Typical adapter sizes are megabytes or fewer, so snapshots are cheap and
@@ -52,6 +51,14 @@ optimizer and activations. Approximate snapshot costs (weights only):
 | 13B params | 26 GB | 52 GB |
 | 70B params | 140 GB | 280 GB |
 
+For full fine-tunes, pass `optimizer=` and/or `scheduler=` so their state is
+rolled back with the weights. A restored model with stale optimizer moments
+can keep learning very slowly even though the parameters look correct:
+
+```python
+tx = UpdateTransaction(model, optimizer=optimizer, scheduler=scheduler)
+```
+
 For models beyond a few billion parameters, prefer the adapter pattern, or
 store the snapshot on disk yourself and use `UpdateTransaction` around a loaded
 copy only if memory allows.
@@ -60,8 +67,8 @@ copy only if memory allows.
 
 - Call `model.eval()` before comparing outputs: dropout and batch-norm make
   forward passes stochastic in training mode.
-- Compare weights with `torch.equal` (the transaction does this internally) and
-  outputs with fixed input seeds.
+- Compare weights with `state_equal` (byte-level for tensors) and outputs with
+  fixed input seeds.
 - Pin the model revision and tokenizer version in your own logs.
 
 ## Scale and distributed caveats

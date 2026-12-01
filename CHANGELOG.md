@@ -5,6 +5,31 @@ based on Keep a Changelog and the project uses semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Changed (breaking)
+
+- `GateReport.rollback` is now tri-state (`None` = unchecked) and never
+  defaults to `True`; verification is only recorded when supplied. A failed
+  rollback vetoes `accepted`; unchecked rollback is not claimed as verified.
+  Attach a verified result with `GateReport.with_rollback()`.
+- `GateReport.to_dict()` / `from_dict()` added; `accepted` is included (fixes
+  the silent omission from `dataclasses.asdict()`).
+- `retention_ok()` now fails when a baseline capability is missing from the
+  updated scores, even if its baseline score is 0.0.
+- `state_equal()` is now bit-exact: IEEE-754 float comparison (signed zero and
+  NaN), byte-level tensor comparison, and NumPy array/scalar support.
+
+### Added
+
+- `UpdateTransaction(..., optimizer=..., scheduler=...)`: optimizer and
+  scheduler state are snapshotted and restored with the model.
+- Context-manager support (`with UpdateTransaction(...)`) with automatic
+  rollback on exceptions or on an uncommitted exit.
+- `abort()`, `snapshot_scope`, `last_report`, `last_rollback_verified`.
+- Tests for fail-closed reporting, optimizer rollback, NaN/signed-zero,
+  context-manager cleanup, NumPy arrays, and serialization.
+
 ## [0.1.1] - 2026-12-01
 
 ### Changed

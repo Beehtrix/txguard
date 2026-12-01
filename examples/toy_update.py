@@ -41,25 +41,26 @@ def apply_update(model):
 
 def run(accepted: bool) -> None:
     model = DictModel()
-    tx = UpdateTransaction(model, GateConfig())
-    tx.begin()
-    apply_update(model)
+    # The context manager rolls back automatically on exceptions or when a
+    # still-open transaction leaves the block without commit().
+    with UpdateTransaction(model, GateConfig()) as tx:
+        apply_update(model)
 
-    # Scores below are illustrative; a real caller computes them on held-out
-    # data and passes them in.
-    report = tx.evaluate(
-        selected_accuracy=0.91 if accepted else 0.52,
-        k_classes=2,
-        baseline_scores={"old-task": 0.90},
-        updated_scores={"old-task": 0.89 if accepted else 0.40},
-    )
-    print("report:", report)
+        # Scores below are illustrative; a real caller computes them on held-out
+        # data and passes them in.
+        report = tx.evaluate(
+            selected_accuracy=0.91 if accepted else 0.52,
+            k_classes=2,
+            baseline_scores={"old-task": 0.90},
+            updated_scores={"old-task": 0.89 if accepted else 0.40},
+        )
+        print("report:", report)
 
-    if report.accepted:
-        tx.commit()
-        print("committed")
-    else:
-        print("rolled back, bit-exact:", tx.reject())
+        if report.accepted:
+            tx.commit()
+            print("committed")
+        else:
+            print("rolled back, bit-exact:", tx.reject())
     print("final state:", model.state)
 
 
