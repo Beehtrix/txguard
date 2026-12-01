@@ -5,6 +5,11 @@ based on Keep a Changelog and the project uses semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- `examples/numpy_adapter.py`: a PyTorch-free example that wraps a NumPy model in a
+  `state_dict()` / `load_state_dict()` adapter and runs one accept and one reject.
+
 ## [0.2.1] - 2026-12-01
 
 ### Fixed
