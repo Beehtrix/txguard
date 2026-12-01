@@ -16,7 +16,7 @@
 ## Licensing
 
 - [ ] Commits are signed off (`git commit -s`) under the DCO
-- [ ] I agree to license this contribution under AGPL-3.0-only
+- [ ] I agree to license this contribution under Apache-2.0
 
 ## Notes for reviewers
 

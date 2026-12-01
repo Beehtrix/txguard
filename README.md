@@ -120,12 +120,12 @@ estimates, and distributed caveats.
 ## Contributing
 
 Contributions are welcome. Please read `CONTRIBUTING.md` first. All commits
-must be signed off (DCO); contributions are accepted under AGPL-3.0-only,
+must be signed off (DCO); contributions are accepted under Apache-2.0,
 inbound equals outbound. There is no CLA.
 
 ## License
 
-AGPL-3.0-only. See `LICENSE`. In short: forks and network services built from
+Apache-2.0. See `LICENSE`. In short: forks and network services built from
 this code must remain open under the same license. See `GOVERNANCE.md` for the
 project licensing commitment and trademark policy.
 

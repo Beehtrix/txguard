@@ -7,8 +7,9 @@ the best contributions are focused and well-tested.
 
 - Be civil. See `CODE_OF_CONDUCT.md`.
 - Only submit code you have the right to license.
-- All contributions are licensed under **AGPL-3.0-only**. By opening a pull
-  request you agree to license your contribution under the same terms.
+- All contributions are licensed under **Apache-2.0**. By opening a pull
+  request you agree to license your contribution under the same terms
+  (including the patent grant in section 3 of the licence).
 - Every commit must be signed off under the Developer Certificate of Origin
   (`git commit -s`). See `DCO.txt`.
 - Do not add dependency-heavy code to the core package; keep it stdlib-only.

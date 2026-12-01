@@ -3,6 +3,13 @@
 All notable changes to this project will be documented here. The format is
 based on Keep a Changelog and the project uses semantic versioning.
 
+## [Unreleased]
+
+### Changed
+
+- Relicensed from AGPL-3.0-only to Apache-2.0 to make it easier for individual
+  and corporate contributors to adopt and contribute.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

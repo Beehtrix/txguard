@@ -1,11 +1,11 @@
 TxGuard
 Copyright (c) 2026 TxGuard contributors
 
-This project is licensed under the GNU Affero General Public License,
-version 3 only (AGPL-3.0-only). See LICENSE.
+This project is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full text.
 
-The TxGuard name and logo are not licensed under the AGPL. Do not imply
+The project vendors no third-party source code. Dependencies (e.g. PyTorch
+when installed via the optional extra) remain under their own licenses.
+
+The TxGuard name and logo are not licensed under Apache-2.0. Do not imply
 endorsement by the maintainers without written permission.
-
-Third-party dependencies remain under their own licenses. The project
-itself vendors no third-party code.
