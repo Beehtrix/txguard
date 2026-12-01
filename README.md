@@ -114,7 +114,8 @@ adapters. For large models, wrap only the adapter module: snapshots stay small
 and rollback stays cheap. See `docs/transformers.md` for scaling notes, memory
 estimates, and distributed caveats.
 
-## Design principles
+## Real-model validation
+
 
 - **Fail closed.** Missing scores, dropped capabilities, and failed rollback
   are rejected rather than ignored.

@@ -29,6 +29,9 @@ based on Keep a Changelog and the project uses semantic versioning.
 - `abort()`, `snapshot_scope`, `last_report`, `last_rollback_verified`.
 - Tests for fail-closed reporting, optimizer rollback, NaN/signed-zero,
   context-manager cleanup, NumPy arrays, and serialization.
+- `docs/real_model_validation.md` + `scripts/real_model_check.py`: real
+  pretrained-model validation (Qwen2.5-0.5B, CPU) covering accepted and
+  rejected updates with verified optimizer-aware rollback.
 
 ## [0.1.1] - 2026-12-01
 
