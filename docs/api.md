@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | `UpdateTransaction(target, config=None, *, optimizer=None, scheduler=None)` | class | Transaction around state-dict objects. |
 | `begin()` | method | Deep snapshots model + optional optimizer/scheduler state. |
-| `evaluate(..., rollback_ok=None)` | method | Build a fail-closed `GateReport` from caller-supplied scores. |
+| `evaluate(..., rollback_ok=None)` | method | Build a `GateReport`; `accepted` is the learnability/retention decision, a failed rollback vetoes it, and unchecked rollback is not claimed as verified. |
 | `commit()` | method | Keep the update and drop the snapshots. |
 | `reject()` | method | Restore all in-scope state, verify bit-exactness, end transaction. |
 | `restore()` | method | Restore and report verification without ending the transaction. |

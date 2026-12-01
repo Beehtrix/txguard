@@ -91,6 +91,13 @@ calibrated success rate. The learnability gate only needs a chance level
 If your metric is not bounded in [0, 1], normalise it before calling
 `evaluate()`, or call the gate functions directly with your own scale.
 
+**Do not use the vocabulary size as `k_classes` unless you really mean it.**
+With `k = vocab_size` the chance level is ~0, so the threshold collapses to
+roughly the margin (`0.30`) and the learnability gate passes almost any
+language model. Prefer a task-level metric and matching `k`: for example
+multiple-choice accuracy with `k = number of choices`, or a calibrated pass
+rate with the chance level you actually care about.
+
 ## What is deliberately out of scope
 
 - No distributed coordination or locking across nodes.

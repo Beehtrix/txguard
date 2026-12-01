@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import copy
 import struct
+import warnings
 from typing import Any, Mapping, Optional
 
 from .gates import GateConfig, GateReport, learnability_ok, learnability_threshold, retention_ok
@@ -67,6 +68,54 @@ def _numpy_equal(left: Any, right: Any) -> bool:
     return left.tobytes() == right.tobytes()
 
 
+def _dense_tensor(value: Any) -> Any:
+    """Return a dense, dequantised CPU tensor when possible."""
+    out = value.detach()
+    try:
+        out = out.cpu()
+    except Exception:
+        pass
+    try:
+        if getattr(out, "is_sparse", False) or getattr(out, "is_sparse_csr", False):
+            out = out.to_dense()
+    except Exception:
+        pass
+    try:
+        if getattr(out, "is_quantized", False):
+            out = out.dequantize()
+    except Exception:
+        pass
+    return out
+
+
+def _tensor_equal(left: Any, right: Any, torch_module: Any) -> bool:
+    """Bit-exact tensor comparison with a NaN-consistent fallback.
+
+    Byte views are preferred. Sparse and quantised tensors are densified /
+    dequantised first; if a byte view is still impossible, a value comparison
+    is used that treats NaN positions as equal, so the fallback does not
+    contradict the primary NaN semantics.
+    """
+    try:
+        left_bytes = _dense_tensor(left).contiguous().view(torch_module.uint8)
+        right_bytes = _dense_tensor(right).contiguous().view(torch_module.uint8)
+        return bool(torch_module.equal(left_bytes, right_bytes))
+    except Exception:
+        pass
+    try:
+        left_dense = _dense_tensor(left)
+        right_dense = _dense_tensor(right)
+        if tuple(left_dense.shape) != tuple(right_dense.shape):
+            return False
+        if left_dense.is_floating_point() or right_dense.is_floating_point():
+            if not torch_module.equal(torch_module.isnan(left_dense), torch_module.isnan(right_dense)):
+                return False
+            return bool(torch_module.equal(torch_module.nan_to_num(left_dense), torch_module.nan_to_num(right_dense)))
+        return bool(torch_module.equal(left_dense, right_dense))
+    except Exception:
+        return False
+
+
 def state_equal(left: Any, right: Any) -> bool:
     """Bit-exact structural equality for model/optimizer state.
 
@@ -96,13 +145,7 @@ def state_equal(left: Any, right: Any) -> bool:
             return False
         if left.device != right.device:
             return False
-        try:
-            left_bytes = left.detach().cpu().contiguous().view(torch.uint8)
-            right_bytes = right.detach().cpu().contiguous().view(torch.uint8)
-            return bool(torch.equal(left_bytes, right_bytes))
-        except Exception:
-            # Fallback for tensor types that cannot be viewed as bytes.
-            return bool(torch.equal(left, right))
+        return _tensor_equal(left, right, torch)
     if _is_numpy(left) or _is_numpy(right):
         if not (_is_numpy(left) and _is_numpy(right)):
             return False
@@ -148,6 +191,7 @@ class UpdateTransaction:
         self._scheduler_snapshot: Optional[dict] = None
         self._last_report: Optional[GateReport] = None
         self._last_rollback_verified: Optional[bool] = None
+        self._warned_missing_optimizer = False
 
     @property
     def config(self) -> GateConfig:
@@ -183,6 +227,20 @@ class UpdateTransaction:
         """Take deep snapshots and start the transaction."""
         if self._model_snapshot is not None:
             raise RuntimeError("a transaction is already in progress")
+        if (
+            self._optimizer is None
+            and not self._warned_missing_optimizer
+            and hasattr(self._target, "parameters")
+            and hasattr(self._target, "named_parameters")
+        ):
+            warnings.warn(
+                "target looks like a trainable module but no optimizer was passed; "
+                "only the model state_dict is covered by this transaction. "
+                "Pass optimizer=... to include optimizer state.",
+                UserWarning,
+                stacklevel=2,
+            )
+            self._warned_missing_optimizer = True
         self._model_snapshot = copy.deepcopy(dict(self._target.state_dict()))
         if self._optimizer is not None:
             self._optimizer_snapshot = copy.deepcopy(self._optimizer.state_dict())
@@ -253,9 +311,11 @@ class UpdateTransaction:
     ) -> GateReport:
         """Evaluate all gates and return an immutable report.
 
-        ``rollback_ok`` defaults to ``None`` (unchecked). The report is then
-        fail-closed: ``accepted`` is false until a verified rollback result is
-        attached with :meth:`GateReport.with_rollback`.
+        ``rollback_ok`` defaults to ``None`` (unchecked). ``accepted`` is the
+        learnability/retention decision; a failed rollback vetoes it, while an
+        unchecked rollback is not claimed as verified (use
+        :attr:`GateReport.rollback_verified`, or attach a result with
+        :meth:`GateReport.with_rollback`).
 
         Args:
             selected_accuracy: Held-out accuracy of the candidate update.

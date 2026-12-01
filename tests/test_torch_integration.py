@@ -3,6 +3,7 @@
 """Optional PyTorch integration tests (skipped when torch is absent)."""
 import copy
 import unittest
+import warnings
 
 from txguard import UpdateTransaction, state_equal
 
@@ -104,6 +105,39 @@ class TorchIntegrationTests(unittest.TestCase):
         with torch.no_grad():
             after = model(x).detach()
         self.assertTrue(torch.equal(after, before))
+
+    def test_warns_when_trainable_module_has_no_optimizer(self):
+        model = nn.Linear(2, 2)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            tx = UpdateTransaction(model)
+            tx.begin()
+            tx.commit()
+        messages = [str(item.message) for item in caught]
+        self.assertTrue(any("optimizer" in message for message in messages), messages)
+
+    def test_no_warning_when_optimizer_is_passed(self):
+        model = nn.Linear(2, 2)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            tx = UpdateTransaction(model, optimizer=optimizer)
+            tx.begin()
+            tx.commit()
+        messages = [str(item.message) for item in caught]
+        self.assertEqual(messages, [])
+
+    def test_sparse_nan_state_is_bit_exact(self):
+        indices = torch.tensor([[0, 1]])
+        sparse = torch.sparse_coo_tensor(indices, torch.tensor([float("nan"), 1.0]), (2,))
+        same = torch.sparse_coo_tensor(indices, torch.tensor([float("nan"), 1.0]), (2,))
+        different = torch.sparse_coo_tensor(indices, torch.tensor([2.0, 1.0]), (2,))
+        self.assertTrue(state_equal({"t": sparse}, {"t": same}))
+        self.assertFalse(state_equal({"t": sparse}, {"t": different}))
+
+    def test_quantized_tensors_compare_bit_exact(self):
+        quantized = torch.quantize_per_tensor(torch.randn(8), 0.1, 10, torch.quint8)
+        self.assertTrue(state_equal({"q": quantized}, {"q": quantized.clone()}))
 
     def test_adapter_module_transaction(self):
         # Adapter-only usage: wrapping only the adapter keeps snapshots small.

@@ -56,10 +56,15 @@ problem requires 0.475. Retention defaults to 0.90 of each baseline score.
   included), with a value-comparison fallback for tensors that cannot be
   viewed as bytes;
 - NumPy arrays/scalars are compared by dtype, shape, and bytes;
-- mappings and sequences are compared recursively.
+- mappings and sequences are compared recursively;
+- sparse and quantised tensors are densified / dequantised before comparison;
+- if a tensor still cannot be byte-viewed, a value comparison is used that
+  treats NaN positions as equal, so the fallback agrees with the primary NaN
+  semantics instead of contradicting it.
 
-Limits: exotic tensor subclasses that cannot be flattened to bytes use the
-fallback and may not be bit-exact.
+Limits: the fallback cannot recover bit information that the tensor type hides;
+exotic subclasses should be checked explicitly if exact bit semantics are
+required.
 
 ## Scope (important)
 

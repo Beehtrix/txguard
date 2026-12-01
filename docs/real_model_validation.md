@@ -77,6 +77,9 @@ task, retention protects existing capability.
   local model download).
 - The learnability threshold uses `k = vocabulary size`, which is extremely
   permissive; here the retention gate is the one that rejected the bad update.
+  **Do not copy this gate configuration**: for real tasks use a task-level
+  metric and matching chance level (e.g. one choice among `k` answers), or the
+  learnability gate will effectively be a constant 0.30 threshold.
 
 ## Reproduction
 

@@ -5,6 +5,23 @@ based on Keep a Changelog and the project uses semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- `state_equal()` no longer raises on sparse tensors, and the fallback path for
+  tensors that cannot be byte-viewed now treats NaN positions as equal, so the
+  primary and fallback semantics agree.
+
+### Added
+
+- A warning is emitted when a module-like target is transacted without
+  `optimizer=`, so the snapshot scope is not silently narrower than expected.
+
+### Docs
+
+- Clarified `accepted` (learnability/retention decision; failed rollback
+  vetoes; unchecked rollback is not claimed verified).
+- Added guidance against using vocabulary size as `k_classes` for LLM gates.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed (breaking)
